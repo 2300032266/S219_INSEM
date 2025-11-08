@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: quiz_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: klu123
+      MYSQL_DATABASE: quiz
+      MYSQL_USER: quiz_user
+      MYSQL_PASSWORD: quiz_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - quiz_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: quiz_backend
+    ports:
+      - "9096:9096"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/quiz
+      SPRING_DATASOURCE_USERNAME: quiz_user
+      SPRING_DATASOURCE_PASSWORD: quiz_pass
+    depends_on:
+      - mysql
+    networks:
+      - quiz_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: quiz_frontend
+    ports:
+      - "30082:80"
+    depends_on:
+      - backend
+    networks:
+      - quiz_network
+
+volumes:
+  mysql_data:
+
+networks:
+  quiz_network:
+    driver: bridge
